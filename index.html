@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VLSM & FLSM Calculator</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+    <style>
+      .font-monospace {
+        font-family: "Courier New", Courier, monospace;
+      }
+      .card {
+        border-radius: 12px;
+      }
+      .input-group-text {
+        min-width: 45px;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-11">
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white p-4">
+              <h3 class="mb-1">
+                <i class="bi bi-cpu"></i> Calcolatore Sottoreti IPv4
+              </h3>
+              <p class="mb-0 opacity-75">
+                Gestione Maschera di Partenza, VLSM e FLSM
+              </p>
+            </div>
+
+            <div class="card-body p-4">
+              <div class="row g-3 mb-4">
+                <div class="col-md-5">
+                  <label class="form-label fw-bold">Indirizzo IP di Rete</label>
+                  <input
+                    type="text"
+                    id="baseIP"
+                    class="form-control form-control-lg font-monospace"
+                    placeholder="es. 192.168.1.0"
+                    value="192.168.1.0"
+                  />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label fw-bold">Maschera (/CIDR)</label>
+                  <div class="input-group input-group-lg">
+                    <span class="input-group-text">/</span>
+                    <input
+                      type="number"
+                      id="baseMask"
+                      class="form-control"
+                      min="1"
+                      max="32"
+                      value="24"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                  <button
+                    onclick="calculate()"
+                    class="btn btn-success btn-lg w-100 shadow-sm"
+                  >
+                    <i class="bi bi-play-fill"></i> Calcola
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-bold">Tipo di Suddivisione</label>
+                <div class="btn-group w-100" role="group">
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="mode"
+                    id="modeVLSM"
+                    checked
+                    onclick="toggleMode('VLSM')"
+                  />
+                  <label class="btn btn-outline-primary py-2" for="modeVLSM"
+                    >Variabile (VLSM)</label
+                  >
+
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="mode"
+                    id="modeFLSM"
+                    onclick="toggleMode('FLSM')"
+                  />
+                  <label class="btn btn-outline-primary py-2" for="modeFLSM"
+                    >Fissa (FLSM)</label
+                  >
+                </div>
+              </div>
+
+              <div id="vlsmInputSection">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <h5 class="mb-0">Dettaglio Host per Subnet</h5>
+                  <button
+                    onclick="addSubnetRow()"
+                    class="btn btn-sm btn-primary"
+                  >
+                    <i class="bi bi-plus-circle"></i> Aggiungi Subnet
+                  </button>
+                </div>
+                <div id="subnetsContainer" class="row g-2"></div>
+              </div>
+
+              <div id="flsmInputSection" class="d-none">
+                <h5>Parametri Rete Fissa</h5>
+                <div class="row g-3 p-3 bg-white border rounded">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold"
+                      >Numero di Sottoreti</label
+                    >
+                    <input
+                      type="number"
+                      id="numSubnetsFixed"
+                      class="form-control"
+                      value="4"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold"
+                      >Host per Sottorete</label
+                    >
+                    <input
+                      type="number"
+                      id="hostsFixed"
+                      class="form-control"
+                      value="30"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div id="resultsArea" class="d-none mt-5">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-3"
+                >
+                  <h4 class="text-primary mb-0">Tabella di Indirizzamento</h4>
+                  <button
+                    onclick="exportCSV()"
+                    class="btn btn-outline-dark btn-sm"
+                  >
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Esporta CSV
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover border small">
+                    <thead class="table-dark">
+                      <tr>
+                        <th>#</th>
+                        <th>Network ID</th>
+                        <th>Range Host</th>
+                        <th>Gateway</th>
+                        <th>Broadcast</th>
+                        <th>CIDR</th>
+                        <th>Req.</th>
+                        <th>Spreco</th>
+                      </tr>
+                    </thead>
+                    <tbody id="resultsBody" class="font-monospace"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
